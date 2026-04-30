@@ -1,23 +1,42 @@
-# hello-world-apis
+# hello-world-apis (with-orbital branch)
 
-Two tiny Express services used as the starting point for the Orbital quickstart.
-
-- `orders-api` on port `4001` — returns a list of orders, each with a `customerId`
-- `customers-api` on port `4002` — returns customer details by ID
-
-The orders service has no knowledge of customers, and vice versa. The quickstart adds Orbital on top so a single query can return orders enriched with customer names.
+Completed reference of the [Orbital quickstart](https://orbitalhq.com/docs/quickstart). The two Express services from `main` are unchanged; this branch adds Orbital, Postgres for query history, and a Taxi project that links the two APIs by a shared `CustomerId` type.
 
 ## Run
 
+Create a `.env` so Compose can mount Orbital's config dir as your user:
+
 ```bash
-docker compose up -d --build
-curl http://localhost:4001/orders
-curl http://localhost:4002/customers/cust-1
+cp .env.example .env
+echo "UID=$(id -u)" > .env && echo "GID=$(id -g)" >> .env
 ```
 
-## Branches
+Then bring everything up:
 
-- `main` — the two APIs only, ready to follow the quickstart
-- `with-orbital` — the completed integration for reference
+```bash
+docker compose up -d --build
+```
 
-Follow the [Orbital quickstart](https://orbitalhq.com/docs/quickstart) to add the federation layer.
+Wait ~30 seconds for Orbital to start, then run the joined query:
+
+```bash
+curl -X POST http://localhost:9022/api/taxiql \
+  -H "Content-Type: application/taxiql" \
+  -H "Accept: application/json" \
+  -d 'find { Order[] } as {
+    id: OrderId
+    amount: OrderAmount
+    customerName: CustomerName
+  }[]'
+```
+
+You should get three orders with their customer names attached, even though the orders service has no idea who the customers are.
+
+## Layout
+
+- `orders-api/`, `customers-api/` — unchanged from `main`
+- `workspace/projects/hello-world/` — Taxi project: types, models, and service definitions
+- `workspace/workspace.conf` — registers the project with Orbital
+- `docker-compose.yml` — adds Postgres and Orbital alongside the two APIs
+
+The full step-by-step explanation lives in the quickstart guide.

@@ -8,3 +8,39 @@ services:
     build: ./customers-api
     ports:
       - "4002:4002"
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: orbital
+      POSTGRES_USER: orbital
+      POSTGRES_PASSWORD: changeme
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbital"]
+      interval: 5s
+      retries: 10
+
+  orbital:
+    image: orbitalhq/orbital:next-jammy
+    user: "${UID}:${GID}"
+    ports:
+      - "9022:9022"
+    volumes:
+      - ./config:/opt/service/config
+      - ./workspace:/opt/service/workspace
+    environment:
+      OPTIONS: >-
+        --vyne.app.data.path=/opt/service/config
+        --vyne.db.username=orbital
+        --vyne.db.password=changeme
+        --vyne.db.host=postgres
+        --vyne.workspace.config-file=/opt/service/workspace/workspace.conf
+        --vyne.analytics.persistRemoteCallResponses=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

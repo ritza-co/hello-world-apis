@@ -1,0 +1,19 @@
+namespace com.example
+
+type OrderId inherits String
+type CustomerId inherits String
+type OrderAmount inherits Decimal
+type CustomerName inherits String
+type CustomerEmail inherits String
+
+model Order {
+   id: OrderId
+   customerId: CustomerId
+   amount: OrderAmount
+}
+
+model Customer {
+   id: CustomerId
+   name: CustomerName
+   email: CustomerEmail
+}

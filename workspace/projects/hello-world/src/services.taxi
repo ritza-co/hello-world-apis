@@ -1,0 +1,11 @@
+namespace com.example
+
+service OrdersApi {
+   @HttpOperation(method = "GET", url = "http://orders-api:4001/orders")
+   operation getOrders(): Order[]
+}
+
+service CustomersApi {
+   @HttpOperation(method = "GET", url = "http://customers-api:4002/customers/{id}")
+   operation getCustomer(@PathVariable("id") id: CustomerId): Customer
+}
