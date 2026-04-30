@@ -1,0 +1,10 @@
+services:
+  orders-api:
+    build: ./orders-api
+    ports:
+      - "4001:4001"
+
+  customers-api:
+    build: ./customers-api
+    ports:
+      - "4002:4002"
